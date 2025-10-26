@@ -1,0 +1,165 @@
+from tkinter import *
+from tkinter import ttk
+from tkinter import messagebox
+from PIL import Image, ImageTk
+import mysql.connector as arun
+
+root=Tk()
+root.title('BANK')
+root.maxsize(width=1600,height=1600)
+root.minsize(width=1000,height=900)
+root.configure(bg="#F5F0CD")
+root.geometry("500x400")
+
+##-------image------
+image=Image.open('C:/Users/ARUN MATHS/Downloads/download (1).jpg')
+iamge = image.resize((1600,2600))
+photo=ImageTk.PhotoImage(image)
+label=Label(root,image=photo)
+label.place(x=900,y=100)
+
+
+
+label=Label(root,text='BANK DETAILS',font=('time',25,'bold'),bg='white',fg='red')
+label.pack(pady=20)
+
+def blink_text():
+    current_color = label.cget("foreground")  # Get current color
+    new_color = '#FF2DF1' if current_color == "blue" else "blue"  # Toggle between red & black
+    label.config(fg=new_color)
+    root.after(500, blink_text)  # Call function again after 500ms
+
+# Start blinking
+blink_text()
+
+#--------(str value)-----------
+def right_value(a):
+   return a.isalpha()
+##'or a.isdigit()'
+vcmd=root.register(right_value)
+##-------------------only varibale------------------------
+##def var(*args):
+##    text=s1.get()
+##    if text.isdigit():
+##        message_label.config(text="Invailed:Number is not allow")
+##    else:
+##        message_label.config(text="")
+
+
+
+
+
+#--BANK NAME----
+label_1=Label(root,text='BANK NAME',
+            font=('time',12,'bold'),bg='red',fg='white').place(x=10,y=100)
+s1=StringVar()
+##s1.trace_add('write',var)
+user_BANK_NAME=Entry(root,width=30, validate='key',
+           validatecommand=(vcmd,'%S'),textvariable=s1).place(x=350,y=100)
+
+##message_label = Label(root, text="", fg="red")
+##message_label.pack()
+#--BRANCH NAME----
+label_2=Label(root,text='BRANCH NAME',
+            font=('time',12,'bold'),bg='red',fg='white').place(x=10,y=150)
+s2=StringVar()
+branch=s2.get()
+user_BRANCH_NAME=Entry(root,width=30, validate='key',
+           validatecommand=(vcmd,'%S'),textvariable=s2).place(x=350,y=150)
+
+
+#--ACCOUNT HOLDER NAME----
+
+
+label_3=Label(root,text='ACCOUNT HOLDER NAME',
+            font=('time',12,'bold'),bg='red',fg='white').place(x=10,y=200)
+s3=StringVar()
+account=s3.get()
+user_ACCOUNT_HOLDER_NAME=Entry(root,width=30, validate='key',
+           validatecommand=(vcmd,'%S'),textvariable=s3).place(x=350,y=200)
+  
+##----MOBILE NUMBER-----
+def validate_mobile(p):  
+    return p.isdigit() and len(p)<=10 or len(p)==0
+vcmd=root.register(validate_mobile)
+
+label_4=Label(root,text='MOBILE NUMBER',
+            font=('time',12,'bold'),bg='red',fg='white').place(x=10,y=250)
+
+s4=StringVar()
+user_MOBILE_NUMBER=Entry(root,
+           validate='key',
+           validatecommand=(vcmd,'%P'),textvariable=s4).place(x=350,y=250)
+
+##--------DATE OF BIRTH--------------
+label_5=Label(root,text='DATE OF BIRTH',
+              font=('time',12,'bold'),bg='red',fg='white').place(x=10,y=300)
+
+##-------------DAY-----------------
+s5=StringVar()
+day=s5.get()
+date=ttk.Combobox(root,width=10, validate='key',
+           validatecommand=(vcmd,'%P'),textvariable=s5) or Entry(root,width=10, validate='key',
+           validatecommand=(vcmd,'%P'),textvariable=s3).place(x=350,y=300)
+date['value']=(' ',1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31)
+date.place(x=350,y=300)
+##date['state']='readonly'
+date.current(0)
+##-------------------------------MONTH--------------------------
+s6=StringVar()
+month=s6.get()
+month=ttk.Combobox(root,width=10, validate='key',
+           validatecommand=(vcmd,'%S'),textvariable=s6) or Entry(root,width=10, validate='key',
+           validatecommand=(vcmd,'%P'),textvariable=s3).place(x=450,y=300)
+month['values'] = ('',' January',
+                          ' February',
+                          ' March',
+                          ' April',
+                          ' May',
+                          ' June',
+                          ' July',
+                          ' August',
+                          ' September',
+                          ' October',
+                          ' November',
+                          ' December')
+month.place(x=450,y=300)
+month['state']='readonly'
+month.current(0)
+
+##------------------YAER-------------
+def validate_year(p):  
+    return p.isdigit() and len(p)<=4 or len(p)==0
+vcmd=root.register(validate_year)
+s7=StringVar()
+user_year=Entry(root,width=10,validate='key',
+           validatecommand=(vcmd,'%P'),textvariable=s7).place(x=550,y=300)
+
+##----------------------------EMAIL--------------------------------
+
+label_7=Label(root,text='EMAIL ID',font=('time',12,'bold'),bg='red',fg='white').place(x=10,y=350)
+s8=StringVar()
+
+user_EMAIL=Entry(root,width=30,justify='left',textvariable=s8).place(x=350,y=350)
+
+mydb=arun.connect(host='localhost',user='root',password='Arun@1998'
+                  ,database='bank',auth_plugin='mysql_native_password')
+mycursor=mydb.cursor()
+def app():
+    if s1.get()=="" or s2.get()=="" or s3.get()=="" or s4.get()=="" or s5.get()=="" or s6.get()=="" or s7.get()=="" or s8.get()=="":
+         messagebox.showinfo('information '," plz fill all details")
+    else:
+        mycursor=mydb.cursor()
+        mycursor.execute('insert into bank(name,bankname,acc,mob,day,month,year,mail)value(%s, %s, %s, %s, %s, %s, %s, %s)', (s1.get(), s2.get(), s3.get(), s4.get(), s5.get(), s6.get(), s7.get(), s8.get()))
+        mydb.commit()
+        messagebox.showinfo('SUCESSFUL','***SAVE***')
+        print('ok')
+        
+    
+        
+
+b1=Button(root,text='SUBMIT',font=('gigi','12','bold'),fg='#7886C7',bg='#D70654',relief='ridge',command=app)
+b1.place(x=350,y=600)
+root.mainloop()
+
+
